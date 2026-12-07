@@ -663,7 +663,10 @@ const XP={
 ["After the DELETE, count the remaining copies (12 originally)","SELECT COUNT(*) AS RemainingCopies\nFROM Copies;","RemainingCopies~11"]],
 27:[["Before the UPDATE, the phone number is missing","SELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;","MemberID|Name|Phone~5|Youssef Adel|NULL"],
 ["After the UPDATE, run the same check","SELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;","MemberID|Name|Phone~5|Youssef Adel|01055555555"]]};
-function tbl(n){if(!XP[n])return tbl1(n);
+function q7extra(){const ins="INSERT INTO Books VALUES\n(9,  'The Second Sex',                       1949, '9780000000009'),\n(10, 'The Lion, the Witch and the Wardrobe', 1950, '9780000000010'),\n(11, 'The Catcher in the Rye',               1951, '9780000000011');";
+const clean="DELETE FROM Books\nWHERE BookID IN (9, 10, 11);";
+return `<details class="out"><summary>Want to see real rows? Add extra sample data</summary><p class="note">The original data has no same-year pairs. Run these extra inserts (three books sharing a year with 1984, I, Robot and Foundation), then run your Q7 query again:</p>${codeBlock(ins)}<p class="note"><b>Expected output after the inserts:</b></p>${tblRaw("Book1|Book2|PublicationYear~1984|The Second Sex|1949~I, Robot|The Lion, the Witch and the Wardrobe|1950~Foundation|The Catcher in the Rye|1951")}<p class="note">Remove the extra books afterwards so the other questions still use the original data:</p>${codeBlock(clean)}</details>`}
+function tbl(n){if(n==7)return tbl1(n)+q7extra();if(!XP[n])return tbl1(n);
  return XP[n].map(x=>`<p class="note"><b>${esc(x[0])}:</b></p>${codeBlock(x[1])}${tblRaw(x[2])}`).join("")+`<p class="note">Run each exercise on the original data. Q9, Q10 and Q27 change the data, so reset the database before the other questions.</p>`}
 function tblRaw(x){const k=Object.keys(EXP).length;EXP[0]=x;const r=tbl1(0);delete EXP[0];return r}
 NOTE[14]="Run your CREATE VIEW statement first, then query the view to get this result.";
