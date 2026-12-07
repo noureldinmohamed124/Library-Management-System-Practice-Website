@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library SQL Lab</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#1b2430;--nav:#0f1b2a;--card:#fffdf8;--line:#ddd6c6;--teal:#1f8a8a;--amber:#b7791f;--code:#0f1b2a;--mut:#6b7280}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+h1,h2,h3,button,input,.mono,nav,.tag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono,pre,code{font-family:ui-monospace,Consolas,Menlo,monospace}
+header{position:sticky;top:0;z-index:20;background:var(--nav);color:#e6edf3;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header .logo{display:flex;align-items:center;gap:8px;font:700 18px system-ui}
+header a{color:#b6c4d2;text-decoration:none;font:14px system-ui}header a:hover{color:#fff}
+nav{display:flex;gap:14px;flex:1}
+#menuBtn{display:none}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:6px;font-size:14px}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.btn-p{background:var(--teal);border-color:var(--teal);color:#fff}
+#mode{display:none;background:#f0b429;color:#1b2430;font:700 12px system-ui;padding:3px 8px;border-radius:4px}
+body.inst #mode{display:inline-block}body.inst #loginBtn{display:none}#logoutBtn{display:none}body.inst #logoutBtn{display:inline-block}
+main{max-width:1100px;margin:0 auto;padding:0 18px 40px}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;padding:34px 0}
+.intro h1{margin:0 0 8px;font-size:34px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stats span{border:1px solid var(--line);background:var(--card);padding:4px 10px;border-radius:4px;font:13px system-ui}
+section{margin-top:30px}h2{border-bottom:2px solid var(--teal);padding-bottom:6px}
+details.sec{border:1px solid var(--line);background:var(--card);border-radius:6px;margin:8px 0}
+details.sec>summary{padding:10px 14px;cursor:pointer;font:600 15px system-ui}
+.codewrap{position:relative}
+pre{margin:0;background:var(--code);color:#d6e2ee;padding:14px;overflow:auto;font-size:13px;line-height:1.5;border-radius:0 0 6px 6px}
+.k{color:#5fd0d0;font-weight:600}.s{color:#f0c674}.c{color:#7a8b9c}.n{color:#c3a6ff}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 8px;background:#223347;color:#d6e2ee;border-color:#334a63}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.toolbar input{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:var(--card)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button.on{background:var(--nav);color:#fff}
+.layout{display:grid;grid-template-columns:150px 1fr;gap:20px}
+#index{position:sticky;top:70px;align-self:start;display:flex;flex-wrap:wrap;gap:4px;max-height:80vh;overflow:auto}
+#index a{font:12px ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 6px;border-radius:4px;text-decoration:none}
+.q{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:16px;margin-bottom:14px;border-left:4px solid var(--teal)}
+.q h3{margin:0 0 4px;font-size:18px}.q .num{font-family:ui-monospace,monospace;color:var(--teal)}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);padding:1px 7px;border-radius:10px;margin-right:4px;color:var(--mut)}
+.tag.t{background:#e3f1f1;color:#146a6a;border-color:#b8dcdc}
+.hint{border-left:3px solid var(--amber);background:#fbf3e0;margin-top:10px;border-radius:4px}
+.hint summary,.out summary{padding:6px 10px;cursor:pointer;font:600 13px system-ui}
+.hint p,.out p{margin:0;padding:0 12px 10px}.out{border:1px dashed var(--line);margin-top:8px;border-radius:4px}
+.out pre{border-radius:0;white-space:pre-wrap;background:#1a2a3c}
+.sol{display:none;margin-top:10px}body.inst .sol{display:block}
+.sol>button{background:var(--nav);color:#fff}.solbody{display:none;margin-top:6px}.solbody.open{display:block}
+.solbody pre{border-radius:6px 6px 0 0}.solbody .why{background:#e9f0f7;padding:8px 12px;border-radius:0 0 6px 6px;font-size:14px}
+.empty{display:none;text-align:center;padding:40px;border:1px dashed var(--line);border-radius:8px}
+dialog{border:none;border-radius:10px;padding:0;width:min(400px,92vw);box-shadow:0 20px 50px #0006}
+dialog form{padding:22px}dialog label{display:block;font:600 13px system-ui;margin:12px 0 4px}
+dialog input{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;font-size:15px}
+.err{color:#b42318;font:14px system-ui;min-height:20px}.pw{display:flex;gap:6px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;padding:8px 16px;border-radius:6px;font:14px system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+footer{background:var(--nav);color:#8fa3b8;text-align:center;padding:18px;font:13px system-ui}
+@media(max-width:780px){.intro,.layout{grid-template-columns:1fr}#index{position:static;max-height:none}
+ #menuBtn{display:block}nav{display:none;flex-basis:100%;flex-direction:column}nav.open{display:flex}}
+.out{border:0;margin-top:12px}.out>summary{font:700 17px system-ui;color:#2d5878;padding:6px 0}
+.tw{overflow-x:auto;border-radius:8px;box-shadow:0 0 0 1px #c9d3dc}
+.rt{border-collapse:collapse;width:100%;font:14px ui-monospace,Consolas,Menlo,monospace;background:#fffdf8}
+.rt th{background:#2d5878;color:#fff;text-align:left;padding:9px 14px;white-space:nowrap;border-right:1px solid #4a7295}
+.rt td{padding:8px 14px;border-top:1px solid #e3e0d6;border-right:1px solid #e3e0d6;white-space:nowrap}
+.rt tbody tr:nth-child(even){background:#f3f2ec}.rt .null{color:#9aa3ad;font-style:italic}.rt .none{text-align:center;color:var(--mut);font-style:italic}
+.note{font:13px system-ui;color:var(--mut);margin:6px 2px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.panel[hidden]{display:none}
+</style></head><body>
+<header>
+<span class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#5fd0d0" stroke-width="1.8" aria-hidden="true"><ellipse cx="13" cy="6" rx="9" ry="3.5"/><path d="M4 6v14c0 2 4 3.5 9 3.5s9-1.5 9-3.5V6M4 13c0 2 4 3.5 9 3.5s9-1.5 9-3.5"/></svg>Library SQL Lab</span>
+<button id="menuBtn" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+<nav id="nav"><a href="#overview">Overview</a><a href="#schema">Database script</a><a href="#questions">Questions</a></nav>
+<span id="mode">INSTRUCTOR MODE</span>
+<button id="loginBtn" class="btn-p">Instructor Sign In</button><button id="logoutBtn">Log out</button>
+</header>
+<main>
+<section class="intro" id="overview"><div>
+<h1>SQL practice, built around a library.</h1>
+<p>A hands-on workbench for T-SQL. Read the schema, attempt each question yourself, and open a hint when you are stuck. Solutions are reserved for instructors.</p>
+<div class="stats"><span>8 tables</span><span>32 questions</span><span>SQL Server / T-SQL</span></div></div>
+<svg viewBox="0 0 320 170" role="img" aria-label="Relationship overview" style="width:100%">
+<g font-family="monospace" font-size="11" stroke="#1f8a8a" fill="#fffdf8">
+<rect x="5" y="10" width="80" height="34"/><rect x="120" y="10" width="80" height="34"/><rect x="235" y="10" width="80" height="34"/>
+<rect x="5" y="120" width="80" height="34"/><rect x="120" y="120" width="80" height="34"/><rect x="235" y="120" width="80" height="34"/>
+<rect x="120" y="65" width="80" height="34" stroke="#b7791f"/></g>
+<g stroke="#6b7280" fill="none"><path d="M85 27H120M200 27H235M160 44V65M160 99V120M85 137H120M200 137H235"/></g>
+<g font-family="monospace" font-size="11" fill="#1b2430" text-anchor="middle"><text x="45" y="31">Members</text><text x="160" y="31">Borrowings</text><text x="275" y="31">Books</text>
+<text x="160" y="85">…</text><text x="45" y="141">Copies*</text><text x="160" y="141">Book_Authors</text><text x="275" y="141">Authors</text></g>
+<text x="8" y="168" font-family="monospace" font-size="9" fill="#6b7280">Book_Authors / Book_Category = junction tables</text></svg>
+</section>
+
+<section id="schema"><h2>Database script</h2>
+<p>Relationships: Members→Borrowings (1:N), Books→Borrowings (1:N), Books→Copies (1:N, PK <code>(BookID, CopyNumber)</code>), Books↔Authors via <b>Book_Authors</b>, Books↔Category via <b>Book_Category</b> (junction tables).</p>
+<div id="script"></div></section>
+
+<section id="questions"><h2>Practice questions</h2>
+<div class="toolbar"><input id="search" type="search" placeholder="Search by number, title or keyword" aria-label="Search questions"></div>
+<div class="chips" id="chips" role="group" aria-label="Topic filter"></div>
+<div class="layout"><div id="index" aria-label="Question index"></div><div><div id="list"></div>
+<div class="empty" id="empty"><b>No questions match.</b><br>Try another keyword or clear the topic filter.</div></div></div></section>
+</main>
+<footer>Library SQL Lab · T-SQL practice · Instructor sign-in is a client-side gate only, not real security.</footer>
+
+<dialog id="dlg"><form id="form" method="dialog"><h2 style="border:0;margin:0">Instructor Sign In</h2>
+<label for="u">Username</label><input id="u" dir="auto" autocomplete="off">
+<label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="off"><button type="button" id="showPw">Show</button></div>
+<div class="err" id="err" role="alert"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="cancel">Cancel</button><button type="submit" class="btn-p">Sign in</button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const SCRIPT=[
+["1) CREATE DATABASE",`CREATE DATABASE LibraryDb;
+GO
+
+USE LibraryDb;
+GO`],
+["2) CREATE TABLES",`CREATE TABLE Members (
+    MemberID  INT PRIMARY KEY,
+    Name      VARCHAR(100) NOT NULL,
+    Email     VARCHAR(100) UNIQUE NOT NULL,
+    Phone     VARCHAR(20)
+);
+
+CREATE TABLE Authors (
+    AuthorID  INT PRIMARY KEY,
+    Name      VARCHAR(100) NOT NULL,
+    Email     VARCHAR(100)
+);
+
+CREATE TABLE Category (
+    CategoryID    INT PRIMARY KEY,
+    CategoryName  VARCHAR(100) NOT NULL,
+    Description   VARCHAR(255)
+);
+
+CREATE TABLE Books (
+    BookID           INT PRIMARY KEY,
+    Title            VARCHAR(200) NOT NULL,
+    PublicationYear  INT,
+    ISBN             VARCHAR(20) UNIQUE
+);
+
+-- Weak entity: composite PK (BookID, CopyNumber)
+CREATE TABLE Copies (
+    BookID        INT NOT NULL,
+    CopyNumber    INT NOT NULL,
+    PurchaseDate  DATE,
+    Condition_    VARCHAR(30),
+    PRIMARY KEY (BookID, CopyNumber),
+    FOREIGN KEY (BookID) REFERENCES Books(BookID) ON DELETE CASCADE
+);
+
+CREATE TABLE Borrowings (
+    BorrowingID    INT PRIMARY KEY,
+    BorrowingDate  DATE NOT NULL,
+    DueDate        DATE NOT NULL,
+    ReturnDate     DATE,
+    MemberID       INT NOT NULL,
+    BookID         INT NOT NULL,
+    FOREIGN KEY (MemberID) REFERENCES Members(MemberID),
+    FOREIGN KEY (BookID)   REFERENCES Books(BookID)
+);
+
+CREATE TABLE Book_Authors (
+    BookID    INT NOT NULL,
+    AuthorID  INT NOT NULL,
+    PRIMARY KEY (BookID, AuthorID),
+    FOREIGN KEY (BookID)   REFERENCES Books(BookID) ON DELETE CASCADE,
+    FOREIGN KEY (AuthorID) REFERENCES Authors(AuthorID) ON DELETE CASCADE
+);
+
+CREATE TABLE Book_Category (
+    BookID      INT NOT NULL,
+    CategoryID  INT NOT NULL,
+    PRIMARY KEY (BookID, CategoryID),
+    FOREIGN KEY (BookID)     REFERENCES Books(BookID) ON DELETE CASCADE,
+    FOREIGN KEY (CategoryID) REFERENCES Category(CategoryID) ON DELETE CASCADE
+);`],
+["3) INSERT SAMPLE DATA",`INSERT INTO Members VALUES
+(1, 'Ahmed Hassan',  'ahmed@mail.com',  '01011111111'),
+(2, 'Sara Ali',      'sara@mail.com',   '01022222222'),
+(3, 'Omar Khaled',   'omar@mail.com',   '01033333333'),
+(4, 'Mona Samir',    'mona@mail.com',   '01044444444'),
+(5, 'Youssef Adel',  'youssef@mail.com', NULL),
+(6, 'Laila Nabil',   'laila@mail.com',  '01066666666');
+
+INSERT INTO Authors VALUES
+(1, 'George Orwell',     'orwell@mail.com'),
+(2, 'Agatha Christie',   'agatha@mail.com'),
+(3, 'Naguib Mahfouz',    'naguib@mail.com'),
+(4, 'Isaac Asimov',      'asimov@mail.com'),
+(5, 'Robert C. Martin',  'uncle.bob@mail.com');
+
+INSERT INTO Category VALUES
+(1, 'Fiction',     'Novels and imaginative stories'),
+(2, 'Mystery',    'Crime and detective stories'),
+(3, 'Science',    'Science and science fiction'),
+(4, 'Technology', 'Programming and computing');
+
+INSERT INTO Books VALUES
+(1, '1984',                         1949, '9780451524935'),
+(2, 'Animal Farm',                  1945, '9780451526342'),
+(3, 'Murder on the Orient Express', 1934, '9780062693662'),
+(4, 'And Then There Were None',     1939, '9780062073488'),
+(5, 'Cairo Trilogy',                1956, '9780385264662'),
+(6, 'Foundation',                   1951, '9780553293357'),
+(7, 'I, Robot',                     1950, '9780553294385'),
+(8, 'Clean Code',                   2008, '9780132350884');
+
+INSERT INTO Copies VALUES
+(1, 1, '2020-01-10', 'Good'),
+(1, 2, '2021-03-15', 'Fair'),
+(2, 1, '2019-06-20', 'Good'),
+(3, 1, '2018-09-05', 'Poor'),
+(3, 2, '2022-02-11', 'Good'),
+(4, 1, '2020-07-30', 'Good'),
+(5, 1, '2017-04-18', 'Fair'),
+(6, 1, '2021-11-01', 'Good'),
+(6, 2, '2021-11-01', 'Good'),
+(7, 1, '2022-05-25', 'Good'),
+(8, 1, '2023-01-12', 'Good'),
+(8, 2, '2023-01-12', 'Fair');
+
+INSERT INTO Book_Authors VALUES
+(1,1),(2,1),(3,2),(4,2),(5,3),(6,4),(7,4),(8,5);
+
+INSERT INTO Book_Category VALUES
+(1,1),(2,1),(3,2),(4,2),(5,1),(6,3),(6,1),(7,3),(8,4);
+
+INSERT INTO Borrowings VALUES
+(1,  '2025-01-05', '2025-01-19', '2025-01-18', 1, 1),
+(2,  '2025-01-10', '2025-01-24', '2025-02-01', 2, 3),
+(3,  '2025-02-03', '2025-02-17', '2025-02-15', 1, 6),
+(4,  '2025-02-10', '2025-02-24', '2025-02-22', 3, 8),
+(5,  '2025-03-01', '2025-03-15', '2025-03-20', 2, 4),
+(6,  '2025-03-05', '2025-03-19', '2025-03-18', 4, 1),
+(7,  '2025-03-12', '2025-03-26', NULL,         1, 8),
+(8,  '2025-04-01', '2025-04-15', '2025-04-14', 5, 5),
+(9,  '2025-04-08', '2025-04-22', NULL,         3, 6),
+(10, '2025-04-20', '2025-05-04', '2025-05-03', 2, 7),
+(11, '2025-05-02', '2025-05-16', '2025-05-30', 4, 3),
+(12, '2025-05-10', '2025-05-24', NULL,         2, 1);`]];
+
+const T={F:"Filtering & basics",J:"Joins & relationships",A:"Aggregation & grouping",W:"Window functions",S:"Subqueries, views & CTEs",D:"Data modification",SJ:"Self-joins",O:"Other"};
+// [num,title,topic,tags,question,hint,expected,solution,explanation]
+const Q=[
+[1,"Late returns","F","INNER JOIN",`Show the borrowings that were returned late: member name, book title, due date and return date.`,`You need Borrowings, Members and Books. Connect them, then compare the return date with the due date. A NULL return date means not returned yet, so it is not a completed late return.`,`3 rows: Sara Ali (Orient Express, 2025-01-24 → 2025-02-01), Sara Ali (And Then There Were None, 2025-03-15 → 2025-03-20), Mona Samir (Orient Express, 2025-05-16 → 2025-05-30)`,
+`SELECT m.Name AS MemberName, b.Title AS BookTitle, br.DueDate, br.ReturnDate
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+JOIN Books b ON br.BookID = b.BookID
+WHERE br.ReturnDate > br.DueDate;`,`JOIN connects the three tables; WHERE keeps completed borrowings returned after the due date.`],
+[2,"Books and their authors","J","JOIN, junction table",`Display each book title together with the name of its author(s), ordered by title.`,`Books and Authors have no direct link. Find the junction table, join three tables and sort alphabetically.`,`8 rows, e.g. 1984 – George Orwell; And Then There Were None – Agatha Christie; Animal Farm – George Orwell …`,
+`SELECT b.Title, a.Name AS AuthorName
+FROM Books b
+JOIN Book_Authors ba ON b.BookID = ba.BookID
+JOIN Authors a ON ba.AuthorID = a.AuthorID
+ORDER BY b.Title;`,`Book_Authors is the bridge between Books and Authors: Books joins to it on BookID, and it joins to Authors on AuthorID. Every book-author pair becomes one row, so a book with two authors would appear twice.`],
+[3,"Top 2 most borrowed books per category","W","CTE, ROW_NUMBER",`Find the top 2 most borrowed books in each category.`,`First count borrowings for each book within each category. Then rank books separately per category: think PARTITION BY and ROW_NUMBER(). Which table links books to categories?`,`7 rows: Fiction – 1984 (3), Cairo Trilogy (1); Mystery – Orient Express (2), And Then There Were None (1); Science – Foundation (2), I, Robot (1); Technology – Clean Code (2)`,
+`WITH BookBorrowCounts AS (
+    SELECT c.CategoryID, c.CategoryName, b.BookID, b.Title,
+           COUNT(br.BorrowingID) AS BorrowCount
+    FROM Category c
+    JOIN Book_Category bc ON c.CategoryID = bc.CategoryID
+    JOIN Books b ON bc.BookID = b.BookID
+    LEFT JOIN Borrowings br ON b.BookID = br.BookID
+    GROUP BY c.CategoryID, c.CategoryName, b.BookID, b.Title
+),
+RankedBooks AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY CategoryID ORDER BY BorrowCount DESC, Title) AS RowNum
+    FROM BookBorrowCounts
+)
+SELECT CategoryName, Title, BorrowCount
+FROM RankedBooks
+WHERE RowNum <= 2
+ORDER BY CategoryName, RowNum;`,`PARTITION BY CategoryID restarts the numbering for each category, and ORDER BY BorrowCount DESC puts the most borrowed book first (Title breaks ties). ROW_NUMBER returns at most two rows per category; see the DENSE_RANK tab for the tie-friendly version. LEFT JOIN on Borrowings keeps never-borrowed books with a count of 0.`],
+[4,"Count books in every category","A","LEFT JOIN, GROUP BY",`Display each category name with the number of books in it, including categories that have no books.`,`Starting from Books would drop empty categories. Start from Category and think LEFT JOIN. Count the matching book IDs, not all rows.`,`Fiction 3, Mystery 2, Science 2, Technology 1 (no zero-count category in the current data)`,
+`SELECT c.CategoryName, COUNT(bc.BookID) AS BookCount
+FROM Category c
+LEFT JOIN Book_Category bc ON c.CategoryID = bc.CategoryID
+GROUP BY c.CategoryID, c.CategoryName
+ORDER BY c.CategoryName;`,`LEFT JOIN preserves all categories; COUNT(column) ignores NULLs.`],
+[5,"First borrowing by each member","W","ROW_NUMBER, CTE",`Retrieve the first borrowing made by each member.`,`Identify the earliest borrowing per member. A window function can number each member's borrowings: partition by MemberID, order by BorrowingDate.`,`5 rows: Ahmed – 1984 (2025-01-05); Sara – Orient Express (2025-01-10); Omar – Clean Code (2025-02-10); Mona – 1984 (2025-03-05); Youssef – Cairo Trilogy (2025-04-01). Laila has none.`,
+`WITH RankedBorrowings AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY MemberID ORDER BY BorrowingDate, BorrowingID) AS RowNum
+    FROM Borrowings
+)
+SELECT m.Name AS MemberName, b.Title AS BookTitle,
+       rb.BorrowingDate AS FirstBorrowingDate
+FROM RankedBorrowings rb
+JOIN Members m ON rb.MemberID = m.MemberID
+JOIN Books b ON rb.BookID = b.BookID
+WHERE rb.RowNum = 1
+ORDER BY m.MemberID;`,`ROW_NUMBER gives 1 to each member's earliest borrowing; filter RowNum = 1.`],
+[6,"Borrowing count for every member","A","LEFT JOIN, COUNT",`List all members with the number of times each has borrowed (including members who never borrowed), from highest to lowest.`,`You must keep members with no borrowings. Which JOIN type does that suggest? Use an aggregate to count their borrowing records.`,`Sara Ali 4, Ahmed Hassan 3, Omar Khaled 2, Mona Samir 2, Youssef Adel 1, Laila Nabil 0`,
+`SELECT m.Name AS MemberName, COUNT(br.BorrowingID) AS BorrowingCount
+FROM Members m
+LEFT JOIN Borrowings br ON m.MemberID = br.MemberID
+GROUP BY m.MemberID, m.Name
+ORDER BY BorrowingCount DESC, m.MemberID;`,`LEFT JOIN keeps every member; COUNT(br.BorrowingID) returns 0 when nothing matches.`],
+[7,"Pairs of books published in the same year","SJ","Self-join",`Show pairs of different books that were published in the same year (each pair once).`,`Join Books with itself. Compare publication years, but make sure a book is not paired with itself and each pair is not listed twice.`,`No rows. All eight books have different publication years, so an empty result is correct.`,
+`SELECT b1.Title AS Book1, b2.Title AS Book2, b1.PublicationYear
+FROM Books b1
+JOIN Books b2
+    ON b1.PublicationYear = b2.PublicationYear
+   AND b1.BookID < b2.BookID
+ORDER BY b1.PublicationYear;`,`b1.BookID < b2.BookID avoids self-pairs and mirrored duplicates (A-B and B-A).`],
+[8,"Full borrowing history","F","JOIN, ORDER BY",`Show the full borrowing history: member name, book title, borrowing date, due date and return date, ordered by borrowing date.`,`Each borrowing belongs to one member and one book. Join the three tables and pick the columns. Do not filter out NULL return dates.`,`12 rows from 2025-01-05 (Ahmed, 1984) to 2025-05-10 (Sara, 1984); borrowings 7, 9 and 12 show NULL return dates`,
+`SELECT m.Name AS MemberName, b.Title AS BookTitle,
+       br.BorrowingDate, br.DueDate, br.ReturnDate
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+JOIN Books b ON br.BookID = b.BookID
+ORDER BY br.BorrowingDate;`,`A plain multi-table JOIN. NULL return dates are kept on purpose: those books are not returned yet.`],
+[9,"Insert a new member","D","INSERT",`Insert a new member with ID 7, name 'Hany Fawzy', email 'hany@mail.com' and phone '01077777777'.`,`This is an INSERT. Identify the target table and give values in the same order as the listed columns. Naming the columns is a good habit.`,`One new row in Members: 7 | Hany Fawzy | hany@mail.com | 01077777777`,
+`INSERT INTO Members (MemberID, Name, Email, Phone)
+VALUES (7, 'Hany Fawzy', 'hany@mail.com', '01077777777');`,`The explicit column list makes the statement clearer and safer to maintain.`],
+[10,"Delete poor-condition copies","D","DELETE",`Delete all copies whose condition is 'Poor'.`,`This is a DELETE on Copies only, since the condition is stored there. Be careful with WHERE: without it every copy is deleted.`,`One row deleted: BookID 3, CopyNumber 1, Condition_ = Poor`,
+`DELETE FROM Copies
+WHERE Condition_ = 'Poor';`,`Only rows matching the WHERE condition are removed.`],
+[11,"Each book with its author and category","J","Multiple JOINs",`Display each book with its author and its category.`,`Follow two many-to-many relationships, each through its own junction table, and join all required tables.`,`9 rows. Foundation appears twice (Fiction and Science) because it has two categories.`,
+`SELECT b.Title, a.Name AS AuthorName, c.CategoryName
+FROM Books b
+JOIN Book_Authors ba ON b.BookID = ba.BookID
+JOIN Authors a ON ba.AuthorID = a.AuthorID
+JOIN Book_Category bc ON b.BookID = bc.BookID
+JOIN Category c ON bc.CategoryID = c.CategoryID
+ORDER BY b.Title, c.CategoryName;`,`Two junction tables are needed. One row per book-author-category combination.`],
+[12,"ROW_NUMBER vs RANK vs DENSE_RANK","W","RANK, DENSE_RANK",`Rank members by number of borrowings using ROW_NUMBER, RANK and DENSE_RANK side by side. Include members with zero borrowings.`,`First compute each member's count, then feed it to three window functions. They behave differently on ties. Members with zero borrowings must stay.`,`Sara 4 (1,1,1); Ahmed 3 (2,2,2); Omar 2 (3,3,3); Mona 2 (4,3,3); Youssef 1 (5,5,4); Laila 0 (6,6,5)`,
+`WITH MemberCounts AS (
+    SELECT m.MemberID, m.Name, COUNT(br.BorrowingID) AS BorrowingCount
+    FROM Members m
+    LEFT JOIN Borrowings br ON m.MemberID = br.MemberID
+    GROUP BY m.MemberID, m.Name
+)
+SELECT Name AS MemberName, BorrowingCount,
+    ROW_NUMBER() OVER (ORDER BY BorrowingCount DESC, MemberID) AS RowNumber,
+    RANK()       OVER (ORDER BY BorrowingCount DESC) AS RankValue,
+    DENSE_RANK() OVER (ORDER BY BorrowingCount DESC) AS DenseRankValue
+FROM MemberCounts
+ORDER BY BorrowingCount DESC, MemberID;`,`ROW_NUMBER is always unique; RANK leaves gaps after ties; DENSE_RANK does not. MemberID is only a tie-breaker for ROW_NUMBER; adding it to RANK would destroy the ties.`],
+[13,"Members who borrowed a Science book","J","JOIN, DISTINCT",`Find the names of members who have borrowed a book from the 'Science' category.`,`Trace the path Members → Borrowings → Books → Book_Category → Category. Avoid listing a member more than once.`,`Ahmed Hassan, Sara Ali, Omar Khaled`,
+`SELECT DISTINCT m.Name AS MemberName
+FROM Members m
+JOIN Borrowings br ON m.MemberID = br.MemberID
+JOIN Books b ON br.BookID = b.BookID
+JOIN Book_Category bc ON b.BookID = bc.BookID
+JOIN Category c ON bc.CategoryID = c.CategoryID
+WHERE c.CategoryName = 'Science'
+ORDER BY m.Name;`,`The JOINs follow the relationships; DISTINCT removes duplicate names.`],
+[14,"Create and use a borrowing view","S","VIEW",`Create a reusable view that shows the borrowing ID, member name, book title and the three borrowing dates, then use it to list the books not yet returned.`,`A view stores a reusable SELECT. Create it by joining Borrowings, Members and Books, then query it like a table. Use ReturnDate to find unreturned books.`,`3 rows: #7 Ahmed – Clean Code; #9 Omar – Foundation; #12 Sara – 1984 (ReturnDate NULL)`,
+`CREATE OR ALTER VIEW vw_BorrowingDetails AS
+SELECT br.BorrowingID, m.Name AS MemberName, b.Title AS BookTitle,
+       br.BorrowingDate, br.DueDate, br.ReturnDate
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+JOIN Books b ON br.BookID = b.BookID;
+GO
+
+SELECT BorrowingID, MemberName, BookTitle, BorrowingDate, DueDate, ReturnDate
+FROM vw_BorrowingDetails
+WHERE ReturnDate IS NULL
+ORDER BY BorrowingDate;`,`The view saves the SELECT; the second query reuses it to find NULL return dates.`],
+[15,"Members without a phone number","F","IS NULL",`Show the name and email of members who have no phone number.`,`A missing phone is stored as NULL. NULL is not an empty string, and it cannot be compared with = NULL.`,`Youssef Adel – youssef@mail.com`,
+`SELECT Name, Email
+FROM Members
+WHERE Phone IS NULL;`,`Use IS NULL to test for a missing value.`],
+[16,"Members above the average borrowing count","A","CTE, subquery, AVG",`List the members who borrowed more times than the average number of borrowings per member (only members who borrowed at least once count in the average).`,`Compute each member's count, then the average over members whose count is above zero, then keep members above it. Zero-borrowing members must not enter the average.`,`Average = (3+4+2+2+1)/5 = 2.4. Result: Sara Ali 4, Ahmed Hassan 3`,
+`WITH MemberCounts AS (
+    SELECT m.MemberID, m.Name, COUNT(br.BorrowingID) AS BorrowingCount
+    FROM Members m
+    LEFT JOIN Borrowings br ON m.MemberID = br.MemberID
+    GROUP BY m.MemberID, m.Name
+)
+SELECT Name AS MemberName, BorrowingCount
+FROM MemberCounts
+WHERE BorrowingCount > (
+    SELECT AVG(CAST(BorrowingCount AS DECIMAL(10, 2)))
+    FROM MemberCounts
+    WHERE BorrowingCount > 0
+)
+ORDER BY BorrowingCount DESC;`,`The CTE counts once; the subquery averages only active members. CAST avoids integer division.`],
+[17,"Members with at least two borrowings","A","GROUP BY, HAVING",`Show the members who have borrowed at least 2 times, with their borrowing counts.`,`Count borrowings per member, then filter the groups by their count. Think HAVING rather than WHERE.`,`Sara Ali 4, Ahmed Hassan 3, Omar Khaled 2, Mona Samir 2`,
+`SELECT m.Name AS MemberName, COUNT(br.BorrowingID) AS BorrowingCount
+FROM Members m
+JOIN Borrowings br ON m.MemberID = br.MemberID
+GROUP BY m.MemberID, m.Name
+HAVING COUNT(br.BorrowingID) >= 2
+ORDER BY BorrowingCount DESC;`,`WHERE filters rows before grouping; HAVING filters groups after aggregation.`],
+[18,"Combine members and authors","J","UNION ALL",`Produce a single list of all people in the system (members and authors) with their name, email and a column saying whether they are a 'Member' or 'Author'.`,`Combine two SELECTs with the same number of columns and compatible types. Use UNION ALL and add a literal value to label the source.`,`11 rows: 6 Members then 5 Authors (sorted by Name in the solution)`,
+`SELECT Name, Email, 'Member' AS PersonType FROM Members
+UNION ALL
+SELECT Name, Email, 'Author' AS PersonType FROM Authors
+ORDER BY Name;`,`UNION ALL stacks both results; the literal column says where each row came from.`],
+[19,"Split books into four groups","W","NTILE",`Split the books into 4 equal groups by publication year.`,`You need a window function that divides an ordered set into a given number of groups: NTILE. Order by publication year first.`,`Group 1: Orient Express 1934, And Then There Were None 1939; Group 2: Animal Farm 1945, 1984 1949; Group 3: I, Robot 1950, Foundation 1951; Group 4: Cairo Trilogy 1956, Clean Code 2008`,
+`SELECT Title, PublicationYear,
+       NTILE(4) OVER (ORDER BY PublicationYear, BookID) AS GroupNumber
+FROM Books
+ORDER BY PublicationYear, BookID;`,`NTILE(4) spreads eight ordered rows into four groups of two.`],
+[20,"Names starting with A or S","F","LIKE",`List the members whose name starts with 'A' or 'S'.`,`A text filter. LIKE with the % wildcard matches the beginning of a string.`,`Ahmed Hassan, Sara Ali`,
+`SELECT Name
+FROM Members
+WHERE Name LIKE 'A%'
+   OR Name LIKE 'S%';`,`% matches any sequence of characters after the first letter.`],
+[21,"Currently borrowed books","O","IS NULL, DISTINCT",`List the titles of books that are currently borrowed (not yet returned).`,`Use Borrowings and Books. How does the database represent a book not yet returned? Consider whether DISTINCT helps.`,`1984, Clean Code, Foundation`,
+`SELECT DISTINCT b.Title
+FROM Books b
+JOIN Borrowings br ON b.BookID = br.BookID
+WHERE br.ReturnDate IS NULL
+ORDER BY b.Title;`,`NULL ReturnDate means still borrowed; DISTINCT avoids duplicate titles.`],
+[22,"Most borrowed book(s)","A","CTE, MAX",`Find the most borrowed book(s) and how many times they were borrowed.`,`Count borrowings per book, then compare with the maximum count. Handle ties instead of assuming one winner.`,`1984 – 3`,
+`WITH BookCounts AS (
+    SELECT b.BookID, b.Title, COUNT(br.BorrowingID) AS BorrowingCount
+    FROM Books b
+    LEFT JOIN Borrowings br ON b.BookID = br.BookID
+    GROUP BY b.BookID, b.Title
+)
+SELECT Title, BorrowingCount
+FROM BookCounts
+WHERE BorrowingCount = (SELECT MAX(BorrowingCount) FROM BookCounts);`,`Comparing to the maximum returns every book tied for first.`],
+[23,"Books before the average publication year","S","Subquery, AVG",`List the books published before the average publication year of all books.`,`Calculate the average year, then compare each book to it. An aggregate subquery in WHERE works well.`,`Average = 1954. Result: Orient Express 1934, And Then There Were None 1939, Animal Farm 1945, 1984 1949, I, Robot 1950, Foundation 1951`,
+`SELECT Title, PublicationYear
+FROM Books
+WHERE PublicationYear < (
+    SELECT AVG(CAST(PublicationYear AS DECIMAL(10, 2)))
+    FROM Books
+)
+ORDER BY PublicationYear;`,`The subquery gives the average; the outer query keeps earlier books.`],
+[24,"Books published after 1950","F","WHERE, ORDER BY DESC",`Display the title and publication year of all books published after 1950, newest first.`,`Filter years greater than 1950, then choose the ORDER BY direction that puts the newest first.`,`Clean Code 2008, Cairo Trilogy 1956, Foundation 1951`,
+`SELECT Title, PublicationYear
+FROM Books
+WHERE PublicationYear > 1950
+ORDER BY PublicationYear DESC;`,`DESC sorts from highest to lowest.`],
+[25,"Late returns per member (CTE)","A","CTE, GROUP BY",`Using a CTE, show each member who returned books late and how many late returns they have, highest first.`,`Count late returns per member inside a CTE, then join to Members for names. Ignore borrowings not yet returned.`,`Sara Ali 2, Mona Samir 1`,
+`WITH LateReturns AS (
+    SELECT MemberID, COUNT(*) AS LateReturnCount
+    FROM Borrowings
+    WHERE ReturnDate IS NOT NULL
+      AND ReturnDate > DueDate
+    GROUP BY MemberID
+)
+SELECT m.Name AS MemberName, lr.LateReturnCount
+FROM LateReturns lr
+JOIN Members m ON lr.MemberID = m.MemberID
+ORDER BY lr.LateReturnCount DESC, m.Name;`,`The CTE counts late returns; the outer query adds the names.`],
+[26,"Running count of borrowings","W","COUNT OVER",`Show a running count of borrowings for each member, ordered by date.`,`Use a window aggregate. PARTITION BY restarts per member; ORDER BY makes the count grow over time. Think about the window frame.`,`Ahmed 1,2,3; Sara 1,2,3,4; Omar 1,2; Mona 1,2; Youssef 1 (12 rows)`,
+`SELECT m.Name AS MemberName, br.BorrowingDate,
+    COUNT(*) OVER (
+        PARTITION BY br.MemberID
+        ORDER BY br.BorrowingDate, br.BorrowingID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS RunningBorrowingCount
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+ORDER BY br.MemberID, br.BorrowingDate, br.BorrowingID;`,`The frame counts rows from the member's first borrowing up to the current one.`],
+[27,"Update a member's phone number","D","UPDATE",`Update the phone number of member 5 (Youssef Adel) to '01055555555'.`,`This is an UPDATE: name the column to change and use WHERE to target exactly one member. Why is MemberID safer than the name?`,`Member 5 – Youssef Adel – Phone 01055555555`,
+`UPDATE Members
+SET Phone = '01055555555'
+WHERE MemberID = 5;`,`WHERE ensures only member 5 changes.`],
+[28,"Classify each borrowing","F","CASE",`Classify each borrowing as 'Not Returned', 'Returned Late' or 'Returned On Time'.`,`A job for CASE. Order matters: check for a NULL return date first, then compare return date with due date.`,`12 rows: Late = #2, #5, #11; Not Returned = #7, #9, #12; others On Time`,
+`SELECT BorrowingID,
+    CASE
+        WHEN ReturnDate IS NULL THEN 'Not Returned'
+        WHEN ReturnDate > DueDate THEN 'Returned Late'
+        ELSE 'Returned On Time'
+    END AS Status
+FROM Borrowings
+ORDER BY BorrowingID;`,`CASE evaluates conditions in order, so the NULL check must come first.`],
+[29,"Books never borrowed (JOIN)","J","LEFT JOIN",`Find the titles of books that have never been borrowed (use a join, not a subquery).`,`Use a JOIN, not NOT EXISTS or IN. Start from all books, try to match Borrowings, and keep books with no match. Which JOIN keeps unmatched rows?`,`Animal Farm`,
+`SELECT b.Title
+FROM Books b
+LEFT JOIN Borrowings br ON b.BookID = br.BookID
+WHERE br.BorrowingID IS NULL;`,`Unmatched books get NULL borrowing columns, so filtering NULL finds them.`],
+[30,"Members who never borrowed (NOT EXISTS)","S","NOT EXISTS",`Find the members who have never borrowed anything (use NOT EXISTS).`,`For each member, check whether a matching borrowing exists. Use a correlated subquery that refers to the current member.`,`Laila Nabil`,
+`SELECT m.Name
+FROM Members m
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Borrowings br
+    WHERE br.MemberID = m.MemberID
+);`,`NOT EXISTS keeps members for whom the subquery finds no row.`],
+[31,"Most recent borrowing per member","S","Correlated subquery",`For every member, display the date of their most recent borrowing (use a correlated subquery).`,`Show all members, even without borrowings. A correlated subquery can compute the maximum borrowing date for the current outer member.`,`Ahmed 2025-03-12; Sara 2025-05-10; Omar 2025-04-08; Mona 2025-05-02; Youssef 2025-04-01; Laila NULL`,
+`SELECT m.Name AS MemberName,
+    (
+        SELECT MAX(br.BorrowingDate)
+        FROM Borrowings br
+        WHERE br.MemberID = m.MemberID
+    ) AS MostRecentBorrowingDate
+FROM Members m
+ORDER BY m.MemberID;`,`The inner query uses m.MemberID from the outer query. No borrowings gives NULL.`],
+[32,"Copies owned per book","A","LEFT JOIN, COUNT",`Find the number of copies owned for each book.`,`Copies live in a separate table, and some books might have none, so keep all books. Count the copy records.`,`1984 2; Animal Farm 1; Orient Express 2; And Then There Were None 1; Cairo Trilogy 1; Foundation 2; I, Robot 1; Clean Code 2`,
+`SELECT b.Title, COUNT(c.CopyNumber) AS CopiesOwned
+FROM Books b
+LEFT JOIN Copies c ON b.BookID = c.BookID
+GROUP BY b.BookID, b.Title
+ORDER BY b.BookID;`,`LEFT JOIN keeps books without copies; COUNT(CopyNumber) ignores NULLs.`]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const KW="SELECT|DISTINCT|FROM|JOIN|LEFT|INNER|ON|WHERE|GROUP BY|ORDER BY|HAVING|AS|AND|OR|NOT|EXISTS|IN|IS|NULL|WITH|OVER|PARTITION BY|ROWS BETWEEN|UNBOUNDED|PRECEDING|AND CURRENT ROW|CASE|WHEN|THEN|ELSE|END|UNION ALL|INSERT INTO|VALUES|UPDATE|SET|DELETE|CREATE|OR ALTER|VIEW|TABLE|DATABASE|PRIMARY KEY|FOREIGN KEY|REFERENCES|UNIQUE|ON DELETE CASCADE|USE|GO|LIKE|DESC|ASC|COUNT|MAX|AVG|CAST|ROW_NUMBER|RANK|DENSE_RANK|NTILE|STRING_AGG|INT|VARCHAR|DATE|DECIMAL|CURRENT";
+const re=new RegExp("(--[^\\n]*)|('[^']*')|\\b("+KW+")\\b|\\b(\\d+)\\b","gi");
+function hl(c){return esc(c).replace(re,(m,cm,st,kw,nu)=>cm?`<span class="c">${cm}</span>`:st?`<span class="s">${st}</span>`:kw?`<span class="k">${kw}</span>`:`<span class="n">${nu}</span>`)}
+function codeBlock(c){return `<div class="codewrap"><button class="copy" type="button" aria-label="Copy SQL">Copy</button><pre><code>${hl(c)}</code></pre></div>`}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1600)}
+const store=new WeakMap();
+document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;
+ const t=b.nextElementSibling.textContent;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}).then(()=>{},()=>{});
+ toast("SQL copied to clipboard");b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)});
+
+$("#script").innerHTML=SCRIPT.map((s,i)=>`<details class="sec" ${i==0?"open":""}><summary>${s[0]}</summary>${codeBlock(s[1])}</details>`).join("");
+
+const MO="Murder on the Orient Express",AT="And Then There Were None",AH="Ahmed Hassan",SA="Sara Ali",OK="Omar Khaled",MS="Mona Samir",YA="Youssef Adel",LN="Laila Nabil",GO="George Orwell",AC="Agatha Christie",NM="Naguib Mahfouz",IA="Isaac Asimov",RM="Robert C. Martin",CT="Cairo Trilogy",CC="Clean Code",FD="Foundation";
+const EXP={
+1:`MemberName|BookTitle|DueDate|ReturnDate~${SA}|${MO}|2025-01-24|2025-02-01~${SA}|${AT}|2025-03-15|2025-03-20~${MS}|${MO}|2025-05-16|2025-05-30`,
+2:`Title|AuthorName~1984|${GO}~${AT}|${AC}~Animal Farm|${GO}~${CT}|${NM}~${CC}|${RM}~${FD}|${IA}~I, Robot|${IA}~${MO}|${AC}`,
+3:`CategoryName|Title|BorrowCount~Fiction|1984|3~Fiction|${CT}|1~Mystery|${MO}|2~Mystery|${AT}|1~Science|${FD}|2~Science|I, Robot|1~Technology|${CC}|2`,
+4:`CategoryName|BookCount~Fiction|3~Mystery|2~Science|2~Technology|1`,
+5:`MemberName|BookTitle|FirstBorrowingDate~${AH}|1984|2025-01-05~${SA}|${MO}|2025-01-10~${OK}|${CC}|2025-02-10~${MS}|1984|2025-03-05~${YA}|${CT}|2025-04-01`,
+6:`MemberName|BorrowingCount~${SA}|4~${AH}|3~${OK}|2~${MS}|2~${YA}|1~${LN}|0`,
+7:`Book1|Book2|PublicationYear`,
+8:`MemberName|BookTitle|BorrowingDate|DueDate|ReturnDate~${AH}|1984|2025-01-05|2025-01-19|2025-01-18~${SA}|${MO}|2025-01-10|2025-01-24|2025-02-01~${AH}|${FD}|2025-02-03|2025-02-17|2025-02-15~${OK}|${CC}|2025-02-10|2025-02-24|2025-02-22~${SA}|${AT}|2025-03-01|2025-03-15|2025-03-20~${MS}|1984|2025-03-05|2025-03-19|2025-03-18~${AH}|${CC}|2025-03-12|2025-03-26|NULL~${YA}|${CT}|2025-04-01|2025-04-15|2025-04-14~${OK}|${FD}|2025-04-08|2025-04-22|NULL~${SA}|I, Robot|2025-04-20|2025-05-04|2025-05-03~${MS}|${MO}|2025-05-02|2025-05-16|2025-05-30~${SA}|1984|2025-05-10|2025-05-24|NULL`,
+9:`MemberID|Name|Email|Phone~7|Hany Fawzy|hany@mail.com|01077777777`,
+10:`BookID|CopyNumber|Condition_~3|1|Poor`,
+11:`Title|AuthorName|CategoryName~1984|${GO}|Fiction~Animal Farm|${GO}|Fiction~${MO}|${AC}|Mystery~${AT}|${AC}|Mystery~${CT}|${NM}|Fiction~${FD}|${IA}|Fiction~${FD}|${IA}|Science~I, Robot|${IA}|Science~${CC}|${RM}|Technology`,
+12:`MemberName|BorrowingCount|RowNumber|RankValue|DenseRankValue~${SA}|4|1|1|1~${AH}|3|2|2|2~${OK}|2|3|3|3~${MS}|2|4|3|3~${YA}|1|5|5|4~${LN}|0|6|6|5`,
+13:`MemberName~${AH}~${SA}~${OK}`,
+14:`BorrowingID|MemberName|BookTitle|BorrowingDate|DueDate|ReturnDate~7|${AH}|${CC}|2025-03-12|2025-03-26|NULL~9|${OK}|${FD}|2025-04-08|2025-04-22|NULL~12|${SA}|1984|2025-05-10|2025-05-24|NULL`,
+15:`Name|Email~${YA}|youssef@mail.com`,
+16:`MemberName|BorrowingCount~${SA}|4~${AH}|3`,
+17:`MemberName|BorrowingCount~${SA}|4~${AH}|3~${OK}|2~${MS}|2`,
+18:`Name|Email|PersonType~${AH}|ahmed@mail.com|Member~${SA}|sara@mail.com|Member~${OK}|omar@mail.com|Member~${MS}|mona@mail.com|Member~${YA}|youssef@mail.com|Member~${LN}|laila@mail.com|Member~${GO}|orwell@mail.com|Author~${AC}|agatha@mail.com|Author~${NM}|naguib@mail.com|Author~${IA}|asimov@mail.com|Author~${RM}|uncle.bob@mail.com|Author`,
+19:`Title|PublicationYear|GroupNumber~${MO}|1934|1~${AT}|1939|1~Animal Farm|1945|2~1984|1949|2~I, Robot|1950|3~${FD}|1951|3~${CT}|1956|4~${CC}|2008|4`,
+20:`Name~${AH}~${SA}`,
+21:`Title~1984~${CC}~${FD}`,
+22:`Title|BorrowingCount~1984|3`,
+23:`Title|PublicationYear~${MO}|1934~${AT}|1939~Animal Farm|1945~1984|1949~I, Robot|1950~${FD}|1951`,
+24:`Title|PublicationYear~${CC}|2008~${CT}|1956~${FD}|1951`,
+25:`MemberName|LateReturnCount~${SA}|2~${MS}|1`,
+26:`MemberName|BorrowingDate|RunningBorrowingCount~${AH}|2025-01-05|1~${AH}|2025-02-03|2~${AH}|2025-03-12|3~${SA}|2025-01-10|1~${SA}|2025-03-01|2~${SA}|2025-04-20|3~${SA}|2025-05-10|4~${OK}|2025-02-10|1~${OK}|2025-04-08|2~${MS}|2025-03-05|1~${MS}|2025-05-02|2~${YA}|2025-04-01|1`,
+27:`MemberID|Name|Phone~5|${YA}|01055555555`,
+28:`BorrowingID|Status~1|Returned On Time~2|Returned Late~3|Returned On Time~4|Returned On Time~5|Returned Late~6|Returned On Time~7|Not Returned~8|Returned On Time~9|Not Returned~10|Returned On Time~11|Returned Late~12|Not Returned`,
+29:`Title~Animal Farm`,
+30:`Name~${LN}`,
+31:`MemberName|MostRecentBorrowingDate~${AH}|2025-03-12~${SA}|2025-05-10~${OK}|2025-04-08~${MS}|2025-05-02~${YA}|2025-04-01~${LN}|NULL`,
+32:`Title|CopiesOwned~1984|2~Animal Farm|1~${MO}|2~${AT}|1~${CT}|1~${FD}|2~I, Robot|1~${CC}|2`};
+const NOTE={7:"No rows returned. Every book has a different publication year, so an empty result is correct.",4:"All four categories currently have books; the query would also return a category with 0 if one were added.",9:"Result after the INSERT: the new row in Members.",10:"Row removed by the DELETE.",11:"Foundation appears twice because it belongs to two categories.",27:"Row after the UPDATE.",5:"Laila Nabil does not appear because she has no borrowing.",16:"Average among active members: (3+4+2+2+1)/5 = 2.4.",23:"Average publication year = 1954."};
+const MIST={1:"Common mistake: using ReturnDate < DueDate (reversed), or forgetting that NULL comparisons are never true, which is exactly why unreturned books are excluded.",4:"Common mistake: COUNT(*) counts the NULL-extended row as 1, so an empty category would wrongly show 1 instead of 0.",6:"Common mistake: using an INNER JOIN, which silently drops Laila Nabil.",12:"Common mistake: adding MemberID to RANK()/DENSE_RANK() ORDER BY, which removes the ties.",15:"Common mistake: writing Phone = NULL, which never matches any row.",17:"Common mistake: putting COUNT(...) >= 2 in WHERE; aggregates are only allowed in HAVING.",28:"Common mistake: testing ReturnDate > DueDate first. For a NULL return date that is UNKNOWN, so the row would fall to ELSE and be labelled 'On Time'.",29:"Common mistake: filtering on a book column instead of a borrowing column; only br.BorrowingID is guaranteed NULL for unmatched books."};
+const ALT={
+2:[["Alternative: STRING_AGG",`SELECT b.Title, STRING_AGG(a.Name, ', ') AS Authors
+FROM Books b
+JOIN Book_Authors ba ON b.BookID = ba.BookID
+JOIN Authors a ON ba.AuthorID = a.AuthorID
+GROUP BY b.BookID, b.Title
+ORDER BY b.Title;`,"Requires SQL Server 2017+. Instead of one row per book-author pair you get one row per book, with multiple authors joined into a single comma-separated cell. Useful for reports; the first solution is better when you need to filter or sort by an individual author."]],
+3:[["Alternative: DENSE_RANK (keeps ties)",`WITH BookBorrowCounts AS (
+    SELECT c.CategoryID, c.CategoryName, b.BookID, b.Title,
+           COUNT(br.BorrowingID) AS BorrowCount
+    FROM Category c
+    JOIN Book_Category bc ON c.CategoryID = bc.CategoryID
+    JOIN Books b ON bc.BookID = b.BookID
+    LEFT JOIN Borrowings br ON b.BookID = br.BookID
+    GROUP BY c.CategoryID, c.CategoryName, b.BookID, b.Title
+),
+RankedBooks AS (
+    SELECT *, DENSE_RANK() OVER (
+        PARTITION BY CategoryID ORDER BY BorrowCount DESC) AS BookRank
+    FROM BookBorrowCounts
+)
+SELECT CategoryName, Title, BorrowCount
+FROM RankedBooks
+WHERE BookRank <= 2
+ORDER BY CategoryName, BookRank, Title;`,"DENSE_RANK gives tied books the same rank, so every book tied at rank 2 is included and a category can return more than two books. With the sample data this happens in no category beyond the expected rows, but the behaviour differs from ROW_NUMBER when ties exist."]],
+5:[["Alternative: correlated MIN",`SELECT m.Name AS MemberName, b.Title AS BookTitle,
+       br.BorrowingDate AS FirstBorrowingDate
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+JOIN Books b ON br.BookID = b.BookID
+WHERE br.BorrowingDate = (
+    SELECT MIN(x.BorrowingDate)
+    FROM Borrowings x
+    WHERE x.MemberID = br.MemberID
+)
+ORDER BY m.MemberID;`,"Keeps each borrowing whose date equals the member's earliest date. Simple, but if a member borrowed two books on their earliest day both rows are returned, whereas ROW_NUMBER returns exactly one."]],
+13:[["Alternative: EXISTS (no DISTINCT)",`SELECT m.Name AS MemberName
+FROM Members m
+WHERE EXISTS (
+    SELECT 1
+    FROM Borrowings br
+    JOIN Book_Category bc ON br.BookID = bc.BookID
+    JOIN Category c ON bc.CategoryID = c.CategoryID
+    WHERE br.MemberID = m.MemberID
+      AND c.CategoryName = 'Science'
+)
+ORDER BY m.Name;`,"EXISTS only asks whether at least one matching Science borrowing exists for the member, so each member appears once and DISTINCT is unnecessary."]],
+16:[["Alternative: variable for the average",`DECLARE @Avg DECIMAL(10,2);
+
+SELECT @Avg = AVG(CAST(cnt AS DECIMAL(10,2)))
+FROM (SELECT COUNT(*) AS cnt FROM Borrowings GROUP BY MemberID) t;
+
+SELECT m.Name AS MemberName, COUNT(*) AS BorrowingCount
+FROM Members m
+JOIN Borrowings br ON m.MemberID = br.MemberID
+GROUP BY m.MemberID, m.Name
+HAVING COUNT(*) > @Avg
+ORDER BY BorrowingCount DESC;`,"Computes the average (2.4) once into a variable, then uses it in HAVING. Because Borrowings only contains members who borrowed, zero-borrowing members never enter the average."]],
+21:[["Alternative: IN",`SELECT Title
+FROM Books
+WHERE BookID IN (
+    SELECT BookID FROM Borrowings WHERE ReturnDate IS NULL
+)
+ORDER BY Title;`,"The subquery lists the BookIDs with an active borrowing; IN keeps those books. Each book appears once automatically."]],
+22:[["Alternative: TOP 1 WITH TIES",`SELECT TOP (1) WITH TIES
+    b.Title,
+    COUNT(br.BorrowingID) AS BorrowingCount
+FROM Books b
+LEFT JOIN Borrowings br ON b.BookID = br.BookID
+GROUP BY b.BookID, b.Title
+ORDER BY COUNT(br.BorrowingID) DESC;`,"T-SQL specific: returns the top row plus any other rows tied with it on the ORDER BY value, so it handles ties without a CTE."]],
+23:[["Alternative: window average",`SELECT Title, PublicationYear
+FROM (
+    SELECT Title, PublicationYear,
+           AVG(CAST(PublicationYear AS DECIMAL(10,2))) OVER () AS AvgYear
+    FROM Books
+) x
+WHERE PublicationYear < AvgYear
+ORDER BY PublicationYear;`,"AVG(...) OVER () repeats the overall average (1954) on every row, so the outer WHERE can compare directly."]],
+25:[["Alternative: without a CTE",`SELECT m.Name AS MemberName, COUNT(*) AS LateReturnCount
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+WHERE br.ReturnDate > br.DueDate
+GROUP BY m.MemberID, m.Name
+ORDER BY LateReturnCount DESC, m.Name;`,"Shorter, but the question asks for a CTE, so use the main solution to practise it. A NULL ReturnDate fails the > test, so unreturned borrowings are excluded automatically."]],
+30:[["Alternative: LEFT JOIN ... IS NULL",`SELECT m.Name
+FROM Members m
+LEFT JOIN Borrowings br ON m.MemberID = br.MemberID
+WHERE br.BorrowingID IS NULL;`,"Same result using the anti-join pattern from Q29. For this exercise NOT EXISTS is required; this is shown only so you can compare the two techniques."]],
+31:[["Alternative: LEFT JOIN + MAX",`SELECT m.Name AS MemberName,
+       MAX(br.BorrowingDate) AS MostRecentBorrowingDate
+FROM Members m
+LEFT JOIN Borrowings br ON m.MemberID = br.MemberID
+GROUP BY m.MemberID, m.Name
+ORDER BY m.MemberID;`,"Gives the same output with a join and aggregate. The question asks for a correlated subquery, so this is a comparison only."]],
+32:[["Alternative: correlated subquery",`SELECT b.Title,
+       (SELECT COUNT(*) FROM Copies c WHERE c.BookID = b.BookID) AS CopiesOwned
+FROM Books b
+ORDER BY b.BookID;`,"For each book the inner query counts its copies; a book with no copies returns 0, not NULL."]]};
+function tbl1(n){const rows=EXP[n].split("~").map(r=>r.split("|"));const [h,...b]=rows;
+ const cell=c=>c==="NULL"?'<span class="null">NULL</span>':esc(c);
+ const body=b.length?b.map(r=>`<tr>${r.map(c=>`<td>${cell(c)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${h.length}" class="none">(0 rows)</td></tr>`;
+ return `<div class="tw"><table class="rt"><thead><tr>${h.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>${NOTE[n]?`<p class="note">${esc(NOTE[n])}</p>`:""}`}
+function sols(q){const n=q[0],all=[["Solution",q[7],q[8]+(MIST[n]?" "+MIST[n]:"")],...(ALT[n]||[])];
+ const tabs=all.length>1?`<div class="tabs" role="tablist">${all.map((s,i)=>`<button type="button" role="tab" class="tab${i?"":" on"}" data-i="${i}" aria-selected="${!i}">${esc(s[0])}</button>`).join("")}</div>`:"";
+ return tabs+all.map((s,i)=>`<div class="panel" ${i?"hidden":""}>${codeBlock(s[1])}<div class="why"><b>Why:</b> ${esc(s[2])}</div></div>`).join("")}
+// ---- extra content: verification queries, alternatives, mistakes, concepts ----
+const XP={
+9:[["After running your INSERT, verify the new row","SELECT MemberID, Name, Email, Phone\nFROM Members\nWHERE MemberID = 7;","MemberID|Name|Email|Phone~7|Hany Fawzy|hany@mail.com|01077777777"]],
+10:[["Before the DELETE, find the poor-condition copies","SELECT BookID, CopyNumber, Condition_\nFROM Copies\nWHERE Condition_ = 'Poor';","BookID|CopyNumber|Condition_~3|1|Poor"],
+["After the DELETE, run the same check (nothing is left)","SELECT BookID, CopyNumber, Condition_\nFROM Copies\nWHERE Condition_ = 'Poor';","BookID|CopyNumber|Condition_"],
+["After the DELETE, count the remaining copies (12 originally)","SELECT COUNT(*) AS RemainingCopies\nFROM Copies;","RemainingCopies~11"]],
+27:[["Before the UPDATE, the phone number is missing","SELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;","MemberID|Name|Phone~5|Youssef Adel|NULL"],
+["After the UPDATE, run the same check","SELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;","MemberID|Name|Phone~5|Youssef Adel|01055555555"]]};
+function tbl(n){if(!XP[n])return tbl1(n);
+ return XP[n].map(x=>`<p class="note"><b>${esc(x[0])}:</b></p>${codeBlock(x[1])}${tblRaw(x[2])}`).join("")+`<p class="note">Run each exercise on the original data. Q9, Q10 and Q27 change the data, so reset the database before the other questions.</p>`}
+function tblRaw(x){const k=Object.keys(EXP).length;EXP[0]=x;const r=tbl1(0);delete EXP[0];return r}
+NOTE[14]="Run your CREATE VIEW statement first, then query the view to get this result.";
+Q[8][7]+="\n\n-- Verify the new row\nSELECT MemberID, Name, Email, Phone\nFROM Members\nWHERE MemberID = 7;";
+Q[8][8]+=" After the INSERT, a SELECT with WHERE MemberID = 7 confirms exactly one new row exists. Inserting the same MemberID twice would fail because it is the PRIMARY KEY, and a duplicate email would fail because of the UNIQUE constraint.";
+Q[9][7]="-- 1) Check what will be deleted\nSELECT BookID, CopyNumber, Condition_\nFROM Copies\nWHERE Condition_ = 'Poor';\n\n-- 2) Delete\n"+Q[9][7]+"\n\n-- 3) Verify\nSELECT BookID, CopyNumber, Condition_\nFROM Copies\nWHERE Condition_ = 'Poor';   -- returns no rows\n\nSELECT COUNT(*) AS RemainingCopies\nFROM Copies;                 -- 11";
+Q[9][8]+=" Running the SELECT with the same WHERE first is a safe habit: it shows exactly which rows the DELETE will remove. No other table references Copies, so no foreign key blocks the delete.";
+Q[26][7]="-- 1) Before\nSELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;\n\n-- 2) Update\n"+Q[26][7]+"\n\n-- 3) After\nSELECT MemberID, Name, Phone\nFROM Members\nWHERE MemberID = 5;";
+Q[26][8]+=" MemberID is the primary key, so WHERE MemberID = 5 targets exactly one row, while a name could match several members. Forgetting WHERE would overwrite every member's phone number.";
+Object.assign(ALT,{
+1:[["Alternative: DATEDIFF with days late",`SELECT m.Name AS MemberName, b.Title AS BookTitle, br.DueDate, br.ReturnDate,
+       DATEDIFF(DAY, br.DueDate, br.ReturnDate) AS DaysLate
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+JOIN Books b ON br.BookID = b.BookID
+WHERE DATEDIFF(DAY, br.DueDate, br.ReturnDate) > 0;`,"DATEDIFF(DAY, start, end) counts the days between two dates. It returns NULL when ReturnDate is NULL, so unreturned books are excluded. This version adds an extra DaysLate column (8, 5 and 14 days for the three rows), so its output has one more column than the expected table."]],
+4:[["Alternative: correlated subquery",`SELECT c.CategoryName,
+       (SELECT COUNT(*)
+        FROM Book_Category bc
+        WHERE bc.CategoryID = c.CategoryID) AS BookCount
+FROM Category c
+ORDER BY c.CategoryName;`,"For each category the inner query counts its rows in Book_Category. COUNT(*) is safe here because the subquery returns 0 rows for an empty category, not a NULL-extended row."]],
+6:[["Alternative: correlated subquery",`SELECT m.Name AS MemberName,
+       (SELECT COUNT(*) FROM Borrowings br WHERE br.MemberID = m.MemberID) AS BorrowingCount
+FROM Members m
+ORDER BY BorrowingCount DESC, m.MemberID;`,"No join or GROUP BY is needed: the inner query counts the borrowings of the current member, so Laila gets 0. The LEFT JOIN version is usually faster and more common."]],
+17:[["Alternative: derived table",`SELECT m.Name AS MemberName, c.BorrowingCount
+FROM (
+    SELECT MemberID, COUNT(*) AS BorrowingCount
+    FROM Borrowings
+    GROUP BY MemberID
+) c
+JOIN Members m ON c.MemberID = m.MemberID
+WHERE c.BorrowingCount >= 2
+ORDER BY c.BorrowingCount DESC, m.MemberID;`,"The count is computed first in a derived table, so it can be filtered with an ordinary WHERE. HAVING is shorter, but this shows how HAVING relates to filtering a pre-aggregated result."]],
+20:[["Alternative: character class",`SELECT Name
+FROM Members
+WHERE Name LIKE '[AS]%';`,"T-SQL lets LIKE take a character class: [AS] matches one character that is A or S. It is a compact form of the two-condition OR."],["Alternative: LEFT",`SELECT Name
+FROM Members
+WHERE LEFT(Name, 1) IN ('A', 'S');`,"LEFT(Name, 1) extracts the first character and IN compares it with a list. Easy to read, but it can't use an index on Name the way LIKE 'A%' can."]],
+26:[["Alternative: ROW_NUMBER",`SELECT m.Name AS MemberName, br.BorrowingDate,
+       ROW_NUMBER() OVER (
+           PARTITION BY br.MemberID
+           ORDER BY br.BorrowingDate, br.BorrowingID
+       ) AS RunningBorrowingCount
+FROM Borrowings br
+JOIN Members m ON br.MemberID = m.MemberID
+ORDER BY br.MemberID, br.BorrowingDate, br.BorrowingID;`,"When every row counts as 1, a running count is simply the row's position within the member's ordered borrowings, which is what ROW_NUMBER returns."]]});
+Object.assign(MIST,{2:"Common mistake: joining Books straight to Authors; there is no direct key between them.",3:"Common mistake: forgetting PARTITION BY, which ranks all books together instead of per category.",5:"Common mistake: MIN(BorrowingDate) with GROUP BY loses the book title, because the title is not part of the group.",13:"Common mistake: omitting DISTINCT, so Sara Ali would be listed once for every Science borrowing.",16:"Common mistake: averaging over all six members (12/6 = 2.0) or integer division, which turns 2.4 into 2.",22:"Common mistake: TOP 1 with ORDER BY silently drops books that tie for first place.",26:"Common mistake: leaving out ORDER BY inside OVER, so every row shows the member's total instead of a running count.",30:"Common mistake: NOT IN on a column that may contain NULL can return no rows at all; NOT EXISTS is safe.",31:"Common mistake: an INNER JOIN would drop Laila Nabil instead of showing NULL.",32:"Common mistake: COUNT(*) after a LEFT JOIN counts 1 for a book with no copies; count c.CopyNumber instead."});
+const CONCEPT=[["LEFT JOIN","A LEFT JOIN keeps every row of the left table and fills the right table's columns with NULL when nothing matches, so counting a right-table column gives 0 for unmatched rows."],["HAVING","WHERE filters rows before grouping; HAVING filters whole groups after aggregation."],["ROW_NUMBER","A window function adds a calculation to each row without collapsing rows like GROUP BY does; PARTITION BY defines the groups and ORDER BY defines the sequence."],["NTILE","NTILE(n) splits ordered rows into n nearly equal buckets and labels each row with its bucket number."],["COUNT OVER","An aggregate used as a window function returns a value on every row. With ORDER BY it becomes a running total."],["RANK","ROW_NUMBER never repeats, RANK repeats on ties and skips numbers, DENSE_RANK repeats on ties without skipping."],["CTE","A CTE (WITH name AS (...)) names an intermediate result so the next query can read it like a table, which keeps long queries readable."],["Correlated","A correlated subquery refers to a column of the outer query, so it is evaluated once per outer row."],["NOT EXISTS","EXISTS tests whether a subquery returns any row; NOT EXISTS keeps the rows with no match, and it is NULL-safe."],["VIEW","A view stores a SELECT definition, not data. Querying it runs the stored SELECT."],["UNION","UNION ALL appends result sets that have the same number of compatible columns; UNION would also remove duplicates."],["CASE","CASE returns the first branch whose condition is true, so the order of WHEN branches matters."],["IS NULL","NULL means unknown, so comparisons such as = NULL are never true. Use IS NULL / IS NOT NULL."],["LIKE","LIKE matches text patterns: % stands for any number of characters, _ for exactly one."],["Self-join","A self-join gives the same table two aliases so rows can be compared with other rows of that table."],["INSERT","INSERT adds a row; listing the columns explicitly keeps the statement correct if the table changes."],["UPDATE","UPDATE changes existing rows; always check the WHERE clause first."],["DELETE","DELETE removes rows; run the same WHERE as a SELECT first to preview what will go."],["JOIN","JOIN matches rows from two tables on a key; an INNER JOIN keeps only rows that match on both sides."],["Subquery","A subquery is a query nested inside another; a scalar subquery returns one value that can be compared in WHERE."],["ORDER BY","ORDER BY sorts ascending by default; add DESC for highest or newest first."]];
+Q.forEach(q=>{const t=q[3].toLowerCase(),c=CONCEPT.find(x=>t.includes(x[0].toLowerCase()));if(c)q[8]+=" Concept: "+c[1]});
+
+document.addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;const body=t.closest(".solbody");
+ body.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x===t);x.setAttribute("aria-selected",x===t)});
+ body.querySelectorAll(".panel").forEach((p,i)=>p.hidden=i!=t.dataset.i)});
+
+$("#list").innerHTML=Q.map(q=>`<article class="q" id="q${q[0]}" data-n="${q[0]}" data-t="${q[2]}">
+<h3><span class="num">Q${q[0]}</span> — ${q[1]}</h3>
+<div><span class="tag t">${T[q[2]]}</span>${q[3].split(",").map(x=>`<span class="tag">${x.trim()}</span>`).join("")}</div>
+<p>${esc(q[4])}</p>
+<details class="hint"><summary>Hint</summary><p>${esc(q[5])}</p></details>
+<details class="out" open><summary>Expected Output</summary>${tbl(q[0])}</details>
+<div class="sol"><button type="button" class="solBtn" aria-expanded="false">Show solution (instructor)</button>
+<div class="solbody">${sols(q)}</div></div></article>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest(".solBtn");if(!b)return;
+ const body=b.nextElementSibling,o=body.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=(o?"Hide":"Show")+" solution (instructor)"});
+
+$("#index").innerHTML=Q.map(q=>`<a href="#q${q[0]}" data-n="${q[0]}">Q${q[0]}</a>`).join("");
+let topic="all";
+$("#chips").innerHTML=[["all","All"],...Object.entries(T)].map(([k,v])=>`<button type="button" data-k="${k}" class="${k=="all"?"on":""}">${v}</button>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;topic=b.dataset.k;
+ document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b));filter()});
+$("#search").addEventListener("input",filter);
+function filter(){const s=$("#search").value.trim().toLowerCase().replace(/^q/,"");let n=0;
+ Q.forEach(q=>{const hay=(q[0]+" "+q[1]+" "+q[3]+" "+q[4]+" "+T[q[2]]).toLowerCase();
+  const ok=(topic=="all"||q[2]==topic)&&(!s||hay.includes(s));
+  $("#q"+q[0]).hidden=!ok;document.querySelector(`#index a[data-n="${q[0]}"]`).hidden=!ok;if(ok)n++});
+ $("#empty").style.display=n?"none":"block"}
+
+// Client-side gate only; not real security.
+const U="حسبي الله",P="I Swear I'm an Instructor",dlg=$("#dlg");
+function setInst(on){document.body.classList.toggle("inst",on);
+ if(!on)document.querySelectorAll(".solbody.open").forEach(x=>{x.classList.remove("open");x.previousElementSibling.textContent="Show solution (instructor)";x.previousElementSibling.setAttribute("aria-expanded","false")})}
+$("#loginBtn").onclick=()=>{$("#err").textContent="";dlg.showModal();$("#u").focus()};
+$("#cancel").onclick=()=>dlg.close();
+$("#showPw").onclick=()=>{const p=$("#p"),h=p.type=="password";p.type=h?"text":"password";$("#showPw").textContent=h?"Hide":"Show"};
+$("#form").addEventListener("submit",e=>{e.preventDefault();
+ if($("#u").value.trim()===U&&$("#p").value===P){setInst(true);dlg.close();$("#u").value=$("#p").value="";toast("Instructor mode on")}
+ else $("#err").textContent="Those credentials don't match. Please check and try again."});
+$("#logoutBtn").onclick=()=>{setInst(false);toast("Signed out. Solutions are locked.")};
+$("#menuBtn").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)};
+$("#nav").addEventListener("click",()=>$("#nav").classList.remove("open"));
+</script></body></html>
